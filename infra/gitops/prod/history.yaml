@@ -48,7 +48,9 @@ networkPolicy:
   allowFrom:
     - podSelector: {matchLabels: {app.kubernetes.io/name: gateway}}
 migrations:
-  enabled: true
+  # Désactivé le 2026-11-29 : image de migration absente de ghcr, base restaurée déjà migrée.
+  # À réactiver quand la CI aura republié l'image.
+  enabled: false
   # Base de la PRODUCTION (vtt-pg-prod), pas celle du staging (défaut du chart)
   jdbcUrl: 'jdbc:postgresql://vtt-pg-prod-rw.data.svc:5432/vtt'
   image:
