@@ -10,6 +10,10 @@ metadata:
   namespace: data
 spec:
   instances: 1
+  # Une seule instance : le PDB (aucune éviction) ne protège rien et bloquerait kured, qui vide
+  # le nœud avant de le redémarrer. L'éviction arrête la base proprement ; elle repart sur le
+  # même nœud (volume local-path) une fois celui-ci revenu.
+  enablePDB: false
   # PgBouncer garde ses connexions : sans cela, un arrêt attend 180 s
   smartShutdownTimeout: 15
   imageName: ghcr.io/cloudnative-pg/postgis:17-3.5-177@sha256:4db9bca5c2ce024ccf297ce3ce879d1d93a936149badae045c1fd77c7c9adc08
