@@ -29,13 +29,20 @@ spec:
       pg_stat_statements.track: all
       idle_in_transaction_session_timeout: '30s'
 
+  # Restaurée depuis l'archive R2 de l'ancien cluster (réinstallé le 2026-11-29).
   bootstrap:
-    initdb:
+    recovery:
+      source: vtt-pg-prod-r2
       database: vtt
       owner: vtt_owner
-      postInitApplicationSQLRefs:
-        configMapRefs:
-          - { name: vtt-pg-init, key: schemas.sql }
+
+  externalClusters:
+    - name: vtt-pg-prod-r2
+      plugin:
+        name: barman-cloud.cloudnative-pg.io
+        parameters:
+          barmanObjectName: vtt-pg-prod-wal
+          serverName: vtt-pg-prod
 
   managed:
     roles:
@@ -204,14 +211,15 @@ spec:
   monitoring:
     enablePodMonitor: false
 
-  # Archivage continu (backup-prod.yaml)
+  # Archivage continu (backup-prod.yaml). Nouveau serverName : l'archive vtt-pg-prod
+  # est la source de la restauration, on n'écrit pas dedans.
   plugins:
     - name: barman-cloud.cloudnative-pg.io
       enabled: true
       isWALArchiver: true
       parameters:
         barmanObjectName: vtt-pg-prod-wal
-        serverName: vtt-pg-prod
+        serverName: vtt-pg-prod-2
 ---
 apiVersion: postgresql.cnpg.io/v1
 kind: Pooler

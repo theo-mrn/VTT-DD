@@ -18,7 +18,7 @@ spec:
     - repoURL: https://github.com/theo-mrn/VTT-DD.git
       targetRevision: main
       path: infra/cluster/backup
-      directory: { include: '{logical-backup.yaml,logical-backup-prod.yaml,restore-test.yaml}' }
+      directory: { include: '{logical-backup-prod.yaml,logical-backup-prune.yaml}' }
   destination:
     server: https://kubernetes.default.svc
     namespace: data
@@ -30,12 +30,13 @@ spec:
       limit: 10
       backoff: { duration: 10s, factor: 2, maxDuration: 5m }
 ---
-# Secrets scellés (Sealed Secrets) des services, de la base et du bus : produits par
-# infra/cluster/secrets/seal-staging.sh, déchiffrés dans le cluster par le contrôleur.
+# Secrets communs à la prod, scellés par seal-staging.sh et seal-backups.sh dans le dossier
+# staging : comptes NATS (tous environnements) et dumps logiques (rclone). Le reste du staging
+# n'est pas déployé.
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
-  name: vtt-secrets-staging
+  name: vtt-secrets-shared
   namespace: argocd
   annotations:
     argocd.argoproj.io/sync-wave: '-2'
@@ -45,13 +46,13 @@ spec:
     repoURL: https://github.com/theo-mrn/VTT-DD.git
     targetRevision: main
     path: infra/cluster/secrets/staging
+    directory: { include: '{messaging-nats-accounts.yaml,data-logical-backup-rclone.yaml}' }
   destination:
     server: https://kubernetes.default.svc
-    namespace: vtt-staging
+    namespace: data
   syncPolicy:
     automated: { prune: false, selfHeal: true }
-    syncOptions: [CreateNamespace=true]
-    # Les secrets de data et messaging attendent que leurs namespaces existent
+    # Les namespaces data et messaging sont créés par leurs Applications
     retry:
       limit: 10
       backoff: { duration: 10s, factor: 2, maxDuration: 5m }

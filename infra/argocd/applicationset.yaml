@@ -15,7 +15,6 @@ spec:
         repoURL: https://github.com/theo-mrn/VTT-DD.git
         revision: main
         files:
-          - path: infra/gitops/staging/*.yaml
           - path: infra/gitops/prod/*.yaml
   template:
     metadata:

@@ -1,0 +1,31 @@
+# Rétention : 30 jours de dumps quotidiens (les suppressions restent bloquées
+# par le verrouillage d'objets du bucket s'il est actif).
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: pg-logical-backup-prune
+  namespace: data
+spec:
+  schedule: '0 5 * * 0'
+  timeZone: Europe/Paris
+  concurrencyPolicy: Forbid
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          restartPolicy: Never
+          automountServiceAccountToken: false
+          securityContext:
+            { runAsNonRoot: true, runAsUser: 65532, seccompProfile: { type: RuntimeDefault } }
+          containers:
+            - name: prune
+              image: rclone/rclone:1.71
+              args: ['delete', 'r2:vtt-logical-backups/pg', '--min-age', '30d', '-v']
+              envFrom:
+                - secretRef: { name: logical-backup-rclone }
+              securityContext:
+                {
+                  allowPrivilegeEscalation: false,
+                  readOnlyRootFilesystem: true,
+                  capabilities: { drop: [ALL] },
+                }
