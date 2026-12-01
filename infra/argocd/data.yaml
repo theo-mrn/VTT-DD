@@ -13,8 +13,9 @@ spec:
     - repoURL: https://github.com/theo-mrn/VTT-DD.git
       targetRevision: main
       path: infra/cluster/data
-    # pg_dump chiffré quotidien vers R2 (secret logical-backup-rclone, voir seal-backups.sh) et
-    # test de restauration hebdomadaire de la sauvegarde physique (infra/cluster/backup/RESTORE.md)
+    # pg_dump chiffré quotidien vers R2 (secret logical-backup-rclone, voir seal-backups.sh) et sa
+    # rétention. Le test de restauration automatique (restore-test.yaml) n'est PAS déployé
+    # (infra/cluster/backup/RESTORE.md).
     - repoURL: https://github.com/theo-mrn/VTT-DD.git
       targetRevision: main
       path: infra/cluster/backup

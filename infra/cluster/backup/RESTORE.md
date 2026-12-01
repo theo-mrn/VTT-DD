@@ -10,16 +10,18 @@ Deux niveaux de sauvegarde, indépendants :
 Valkey (cache) et NATS ne sont pas sauvegardés : le cache se reconstruit, et les
 événements sont déjà persistés dans `history.events` et dans les outbox.
 
-Le test automatique `pg-restore-test` restaure chaque dimanche la dernière sauvegarde
-physique et vérifie la chaîne de hash de l'historique.
+Le test automatique de restauration (`restore-test.yaml`, qui restaurait chaque dimanche la
+dernière sauvegarde physique et vérifiait la chaîne de hash de l'historique) n'est **pas
+déployé** depuis la reconstruction du cluster (2026-11-29) : aucune restauration n'est testée
+automatiquement.
 
 ## État des sauvegardes
 
 ```bash
-kubectl -n data get backups                      # sauvegardes de base (une par nuit, 4 h UTC)
-kubectl -n data get scheduledbackup vtt-pg-daily
-kubectl -n data get cluster vtt-pg -o jsonpath='{.status.conditions[?(@.type=="ContinuousArchiving")]}'
-kubectl -n data get cronjob pg-logical-backup pg-restore-test   # dump nocturne, test du dimanche
+kubectl -n data get backups                      # sauvegardes de base (une par nuit, 4 h 15 UTC)
+kubectl -n data get scheduledbackup vtt-pg-prod-daily
+kubectl -n data get cluster vtt-pg-prod -o jsonpath='{.status.conditions[?(@.type=="ContinuousArchiving")]}'
+kubectl -n data get cronjob pg-logical-backup-prod pg-logical-backup-prune   # dump nocturne, rétention
 ```
 
 Secrets des deux sauvegardes (jetons R2 limités à leur bucket, clé de chiffrement des dumps) :
@@ -49,7 +51,7 @@ que vers l'avant. On repart de la sauvegarde de base et on rejoue le WAL jusqu'�
 
 Après la restauration, vérifier la chaîne de hash de l'historique :
 `SELECT count(*) FROM (SELECT DISTINCT campaign_id FROM history.events) r, LATERAL history.verify_chain(r.campaign_id);`
-doit renvoyer 0 (même requête que le test de restauration hebdomadaire).
+doit renvoyer 0.
 
 ## B. Restaurer un seul schéma depuis le dump logique
 

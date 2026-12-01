@@ -38,7 +38,18 @@ spec:
                 - |
                   stamp=$(date -u +%Y-%m-%dT%H%MZ)
                   mkdir -p /backup/$stamp
-                  for schema in identity billing campaign characters dice history audio; do
+                  # Tous les schémas applicatifs, lus dans la base : un nouveau schéma est
+                  # sauvegardé d'office (library et marketplace manquaient à l'ancienne liste
+                  # écrite en dur). public ne contient que spatial_ref_sys (PostGIS).
+                  # Quelques tentatives : un pod neuf est refusé ~1 s par les NetworkPolicies de
+                  # data, le temps que k3s l'enregistre (infra/docs/architecture.md).
+                  for i in 1 2 3 4 5; do
+                    schemas=$(psql -XAtc "select nspname from pg_namespace where nspname !~ '^pg_' and nspname not in ('information_schema', 'public') order by 1" vtt) && break
+                    sleep 2
+                  done
+                  [ -n "$schemas" ] || { echo "aucun schéma applicatif trouvé" >&2; exit 1; }
+                  echo "schémas : $(echo $schemas)"
+                  for schema in $schemas; do
                     pg_dump --format=custom --compress=zstd:6 --schema="$schema" \
                       --file="/backup/$stamp/$schema.dump" vtt
                   done
