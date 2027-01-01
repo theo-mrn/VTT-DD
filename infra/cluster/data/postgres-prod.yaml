@@ -209,6 +209,8 @@ spec:
     storageClass: local-path
 
   affinity:
+    nodeSelector:
+      kubernetes.io/arch: amd64
     enablePodAntiAffinity: true
     topologyKey: kubernetes.io/hostname
 

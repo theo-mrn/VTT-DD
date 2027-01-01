@@ -31,6 +31,9 @@ spec:
         runAsGroup: 65532
         fsGroup: 65532
         seccompProfile: { type: RuntimeDefault }
+      # Images buildées en linux/amd64 uniquement : évite les nœuds arm64 (ex. oci-paris)
+      nodeSelector:
+        kubernetes.io/arch: amd64
       # Préférence, pas obligation : master (non tainté) garde sa mémoire pour k3s, et reste
       # un repli si les workers sont pleins ou en maintenance
       affinity:
